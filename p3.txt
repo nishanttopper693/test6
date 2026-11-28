@@ -1,0 +1,48 @@
+
+states = ['Maharashtra', 'Goa', 'Karnataka', 'Kerala', 'Tamil Nadu', 'Andhra Pradesh', 'Telangana', 'Gujarat', 'Madhya Pradesh', 'Chhattisgarh']
+
+graph = {
+    'Maharashtra': ['Goa', 'Karnataka', 'Telangana', 'Madhya Pradesh', 'Gujarat', 'Chhattisgarh'],
+    'Goa': ['Maharashtra', 'Karnataka'],
+    'Karnataka': ['Maharashtra', 'Goa', 'Kerala', 'Tamil Nadu', 'Andhra Pradesh', 'Telangana'],
+    'Kerala': ['Karnataka', 'Tamil Nadu'],
+    'Tamil Nadu': ['Kerala', 'Karnataka', 'Andhra Pradesh'],
+    'Andhra Pradesh': ['Karnataka', 'Tamil Nadu', 'Telangana'],
+    'Telangana': ['Maharashtra', 'Karnataka', 'Andhra Pradesh', 'Chhattisgarh'],
+    'Gujarat': ['Maharashtra', 'Madhya Pradesh'],
+    'Madhya Pradesh': ['Maharashtra', 'Gujarat', 'Chhattisgarh'],
+    'Chhattisgarh': ['Madhya Pradesh', 'Maharashtra', 'Telangana']
+}
+
+colors = ['Red', 'Green', 'Blue']
+result = {}
+
+def is_safe(state, color):
+    for neighbor in graph[state]:
+        if neighbor in result and result[neighbor] == color:
+            return False
+    return True
+
+def solve(i):
+    if i == len(states):
+        return True
+
+    state = states[i]
+
+    for color in colors:
+        if is_safe(state, color):
+            result[state] = color
+
+            if solve(i + 1):
+                return True
+
+            del result[state]
+
+    return False
+
+if solve(0):
+    print("Map Coloring Solution:")
+    for state in states:
+        print(state, ":", result[state])
+else:
+    print("No solution exists")

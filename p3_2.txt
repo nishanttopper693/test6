@@ -1,0 +1,58 @@
+neighbours = {}
+assigned = {}
+
+def isSafe(state, color):
+    for s in neighbours[state]:
+        if assigned.get(s) == color:
+            return False
+    return True
+
+def coloring(states, colors, i):
+    if i == len(states):
+        return True
+
+    state = states[i]
+
+    for color in colors:
+        if isSafe(state, color):
+            assigned[state] = color
+
+            if coloring(states, colors, i + 1):
+                return True
+
+            del assigned[state]
+
+    return False
+
+n = int(input("Enter number of states: "))
+
+states = []
+
+print("Enter states:")
+for i in range(n):
+    states.append(input())
+
+m = int(input("Enter number of colors: "))
+
+colors = []
+
+print("Enter colors:")
+for i in range(m):
+    colors.append(input())
+
+print("Enter neighbors of each state:")
+
+for i in range(n):
+    k = int(input(states[i] + ": "))
+    neighbours[states[i]] = []
+
+    for j in range(k):
+        s = input()
+        neighbours[states[i]].append(s)
+
+if coloring(states, colors, 0):
+    print("\nColoring Solution:")
+    for s in states:
+        print(s, ":", assigned[s])
+else:
+    print("\nCannot color the map.")

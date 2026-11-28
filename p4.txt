@@ -1,0 +1,125 @@
+#Cell 1
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.semi_supervised import SelfTrainingClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+
+#Cell 2
+
+data = load_breast_cancer()
+
+X = data.data
+y = data.target
+
+
+#Cell 3
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+
+#Cell 4
+
+np.random.seed(42)
+
+labeled_indices = np.random.choice(
+    len(X_train), size=int(0.3 * len(X_train)), replace=False
+)
+
+X_labeled = X_train[labeled_indices]
+y_labeled = y_train[labeled_indices]
+
+y_semi = np.full(len(y_train), -1)
+y_semi[labeled_indices] = y_train[labeled_indices]
+
+
+#Cell 5
+
+models = {
+    "Supervised Learning": DecisionTreeClassifier(random_state=42),
+
+    "Semi-Supervised Learning": SelfTrainingClassifier(
+        estimator=LogisticRegression(max_iter=10000),
+        threshold=0.7
+    ),
+
+    "Ensemble Learning": RandomForestClassifier(
+        n_estimators=100, random_state=42
+    )
+}
+
+
+#Cell 6
+
+results = {}
+
+for name, model in models.items():
+
+    if name == "Supervised Learning":
+        model.fit(X_labeled, y_labeled)
+        predictions = model.predict(X_test)
+
+    elif name == "Semi-Supervised Learning":
+        model.fit(X_train, y_semi)
+        predictions = model.predict(X_test)
+
+    else:
+        model.fit(X_labeled, y_labeled)
+        predictions = model.predict(X_test)
+
+    results[name] = {
+        "Accuracy": accuracy_score(y_test, predictions),
+        "Precision": precision_score(y_test, predictions, average="weighted"),
+        "Recall": recall_score(y_test, predictions, average="weighted"),
+        "F1 Score": f1_score(y_test, predictions, average="weighted")
+    }
+
+    print("\n", name)
+    print("Accuracy:", results[name]["Accuracy"])
+    print("Precision:", results[name]["Precision"])
+    print("Recall:", results[name]["Recall"])
+    print("F1 Score:", results[name]["F1 Score"])
+
+print("\nModel Comparison Completed!")
+
+
+#Cell 7
+
+results_df = pd.DataFrame(results).T
+
+results_df
+
+
+#Cell 8
+
+results_df.plot(
+    kind='bar',
+    figsize=(10, 5)
+)
+
+plt.title('Comparison of Classification Algorithms')
+plt.ylabel('Score')
+plt.xlabel('Algorithms')
+plt.xticks(rotation=0)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+
+#Cell 9
+
+best_model = results_df['Accuracy'].idxmax()
+
+print("Best Algorithm:", best_model)
+print("Best Accuracy:", results_df['Accuracy'].max())
